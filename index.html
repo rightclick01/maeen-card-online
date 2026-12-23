@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مَعِينْ | MA'EEN - إدارة بطاقات الولاء</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tajawal & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        maeen: {
+                            dark: '#07202C',
+                            petrol: '#0B3142',
+                            petrolLight: '#124358',
+                            gold: '#D4B982',
+                            goldDark: '#C4A466',
+                            goldLight: '#EADAB4',
+                            surface: '#F2F6F8',
+                            border: '#DCE5EA'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        logo: ['Amiri', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom styles for luxury card textures and scrollbars */
+        body {
+            background-color: #F2F6F8;
+            color: #07202C;
+            font-family: 'Tajawal', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #EADAB4 0%, #D4B982 50%, #B8934E 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gold-gradient-bg {
+            background: linear-gradient(135deg, #EADAB4 0%, #D4B982 55%, #C4A466 100%);
+        }
+
+        .petrol-card-bg {
+            background: radial-gradient(circle at top left, #13475E 0%, #0B3142 50%, #07202C 100%);
+        }
+
+        /* Stamp circle styling matching the physical card */
+        .stamp-circle {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 2px dashed #94AAB6;
+            background-color: #FFFFFF;
+            color: #5A7684;
+        }
+        .stamp-circle:hover {
+            transform: scale(1.08);
+            border-color: #C4A466;
+        }
+        .stamp-circle.stamped {
+            background: linear-gradient(135deg, #EADAB4 0%, #D4B982 55%, #C4A466 100%);
+            border: 2px solid #0B3142;
+            color: #07202C;
+            box-shadow: 0 4px 10px rgba(196, 164, 102, 0.35);
+        }
+        .stamp-circle.gift-stamped {
+            background: linear-gradient(135deg, #0B3142 0%, #07202C 100%);
+            border: 2px solid #D4B982;
+            color: #EADAB4;
+            box-shadow: 0 4px 14px rgba(11, 49, 66, 0.35);
+        }
+
+        /* Modal transitions */
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+            background-color: rgba(7, 32, 44, 0.65);
+        }
+
+        /* Toggle Switch for Auto Reminder */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #C4A466;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background: linear-gradient(135deg, #EADAB4 0%, #D4B982 55%, #C4A466 100%);
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: .3s;
+            border-radius: 34px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        input:checked + .toggle-slider {
+            background: linear-gradient(135deg, #D4B982 0%, #C4A466 100%);
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Toast notification */
+        #toast {
+            transition: transform 0.35s ease, opacity 0.35s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header / Brand Bar -->
+    <header class="petrol-card-bg text-white shadow-xl border-b-2 border-maeen-gold/40 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <!-- Logo & Brand Name -->
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl border border-maeen-gold/60 bg-maeen-dark/70 flex items-center justify-center shadow-inner">
+                        <span class="font-logo text-2xl font-bold gold-gradient-text leading-none">مَ</span>
+                    </div>
+                    <div>
+                        <div class="flex items-baseline gap-2">
+                            <h1 class="font-logo text-2xl sm:text-3xl font-bold gold-gradient-text tracking-wide">مَعِينْ</h1>
+                            <span class="text-xs sm:text-sm tracking-[0.2em] text-maeen-gold/90 font-light">MA'EEN</span>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-slate-300">نظام إدارة بطاقات الولاء • عطور وساعات أصلية</p>
+                    </div>
+                </div>
+
+                <!-- Header Actions -->
+                <div class="flex items-center gap-2 flex-wrap justify-center">
+                    <button onclick="openCustomerModal()" class="gold-gradient-bg text-maeen-dark font-bold px-4 py-2.5 rounded-xl text-sm shadow-lg hover:brightness-105 transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>إضافة زبون جديد</span>
+                    </button>
+                    <button onclick="exportData()" title="تصدير نسخة احتياطية JSON" class="bg-maeen-petrolLight hover:bg-maeen-dark border border-maeen-gold/30 text-maeen-goldLight px-3.5 py-2.5 rounded-xl text-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-download"></i>
+                        <span class="hidden sm:inline">نسخ احتياطي</span>
+                    </button>
+                    <label title="استيراد نسخة احتياطية JSON" class="bg-maeen-petrolLight hover:bg-maeen-dark border border-maeen-gold/30 text-maeen-goldLight px-3.5 py-2.5 rounded-xl text-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-upload"></i>
+                        <span class="hidden sm:inline">استيراد</span>
+                        <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Auto Bi-Weekly Reminder Control Bar -->
+        <section id="autoReminderBar" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-maeen-border transition-all">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div id="autoReminderIconBox" class="w-11 h-11 rounded-xl bg-maeen-surface text-maeen-petrol flex items-center justify-center text-lg shrink-0 transition">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center flex-wrap gap-2">
+                            <h2 class="text-sm sm:text-base font-bold text-maeen-dark">التذكير التلقائي كل أسبوعين (14 يوماً)</h2>
+                            <span id="autoReminderStatusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">مُعطّل</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                            يتابع التطبيق دورة الـ 14 يوماً تلقائياً لكل زبون نشط وينبّهك عند فتح التطبيق لإرسال رسالة التذكير بضغطة واحدة عبر واتساب.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between md:justify-end gap-4 border-t md:border-t-0 pt-3 md:pt-0 border-maeen-border/60">
+                    <!-- Due Counter & Quick Filter Button (visible only when enabled) -->
+                    <div id="dueReminderAlert" class="hidden flex items-center gap-2.5">
+                        <div class="text-left">
+                            <span class="block text-[10px] text-slate-500">مستحقون للتذكير الآن</span>
+                            <span id="statDueReminder" class="text-base font-extrabold text-amber-600">0 زبائن</span>
+                        </div>
+                        <button onclick="setFilter('dueReminder')" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                            <i class="fa-solid fa-filter"></i>
+                            <span>عرضهم فقط</span>
+                        </button>
+                    </div>
+
+                    <!-- Toggle Switch -->
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span class="text-xs font-bold text-maeen-dark" id="toggleTextLabel">تشغيل</span>
+                        <label class="toggle-switch" title="تشغيل أو إيقاف التذكير التلقائي كل أسبوعين">
+                            <input type="checkbox" id="autoReminderToggle" onchange="toggleAutoReminder(this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Dashboard -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            <!-- Total Customers -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-maeen-border flex items-center justify-between hover:shadow-md transition">
+                <div>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">إجمالي الزبائن</p>
+                    <h3 id="statTotal" class="text-2xl sm:text-3xl font-extrabold text-maeen-dark mt-1">0</h3>
+                </div>
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-maeen-surface text-maeen-petrol flex items-center justify-center text-lg sm:text-xl">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+            <!-- Active Cards -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-maeen-border flex items-center justify-between hover:shadow-md transition">
+                <div>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">البطاقات النشطة</p>
+                    <h3 id="statActive" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">0</h3>
+                </div>
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg sm:text-xl">
+                    <i class="fa-solid fa-address-card"></i>
+                </div>
+            </div>
+            <!-- Expiring Soon -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-maeen-border flex items-center justify-between hover:shadow-md transition">
+                <div>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">قاربت على الانتهاء</p>
+                    <h3 id="statExpiring" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">0</h3>
+                    <span class="text-[10px] text-amber-600/80">خلال 14 يوماً أو أقل</span>
+                </div>
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-lg sm:text-xl">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                </div>
+            </div>
+            <!-- Ready for Gift -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-maeen-gold/50 bg-gradient-to-l from-maeen-goldLight/20 to-white flex items-center justify-between hover:shadow-md transition">
+                <div>
+                    <p class="text-xs sm:text-sm text-maeen-petrol font-semibold">جاهزة للهدية</p>
+                    <h3 id="statGift" class="text-2xl sm:text-3xl font-extrabold text-maeen-goldDark mt-1">0</h3>
+                    <span class="text-[10px] text-maeen-goldDark">مكتملة 8 أختام</span>
+                </div>
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl gold-gradient-bg text-maeen-dark flex items-center justify-center text-lg sm:text-xl shadow-sm">
+                    <i class="fa-solid fa-gift"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Filter Toolbar -->
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-maeen-border flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+            <!-- Search Input -->
+            <div class="relative flex-1 max-w-md">
+                <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" id="searchInput" oninput="renderCustomers()" placeholder="ابحث باسم الزبون أو رقم الهاتف..." class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-maeen-border bg-maeen-surface/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maeen-gold/70 text-sm transition">
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0" id="filterButtons">
+                <button onclick="setFilter('all')" data-filter="all" class="filter-btn active-filter whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-maeen-petrol text-white">
+                    الكل
+                </button>
+                <button onclick="setFilter('active')" data-filter="active" class="filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer bg-maeen-surface text-slate-600 hover:bg-slate-200">
+                    نشط
+                </button>
+                <button onclick="setFilter('expiring')" data-filter="expiring" class="filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer bg-maeen-surface text-slate-600 hover:bg-slate-200">
+                    قارب على الانتهاء
+                </button>
+                <button onclick="setFilter('gift')" data-filter="gift" class="filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer bg-maeen-surface text-slate-600 hover:bg-slate-200">
+                    مكتمل (8 أختام)
+                </button>
+                <button onclick="setFilter('expired')" data-filter="expired" class="filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer bg-maeen-surface text-slate-600 hover:bg-slate-200">
+                    منتهي الصلاحية
+                </button>
+                <button onclick="setFilter('dueReminder')" data-filter="dueReminder" id="filterDueBtn" class="hidden filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">
+                    <i class="fa-solid fa-bell ml-1"></i> مستحق للتذكير
+                </button>
+            </div>
+        </section>
+
+        <!-- Customers Loyalty Cards Grid -->
+        <section id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <!-- Dynamic cards injected here by JS -->
+        </section>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden bg-white rounded-2xl border border-dashed border-maeen-border p-12 text-center">
+            <div class="w-16 h-16 rounded-full bg-maeen-surface text-maeen-petrol/40 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fa-regular fa-id-card"></i>
+            </div>
+            <h3 class="text-lg font-bold text-maeen-dark">لا توجد بطاقات مطابقة</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-4">لم يتم العثور على زبائن بناءً على البحث أو التصفية الحالية.</p>
+            <button onclick="openCustomerModal()" class="gold-gradient-bg text-maeen-dark font-bold px-5 py-2.5 rounded-xl text-sm shadow hover:brightness-105 transition cursor-pointer">
+                + إضافة أول زبون
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="petrol-card-bg text-slate-300 mt-12 border-t border-maeen-gold/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+                <span class="font-logo text-xl font-bold gold-gradient-text">مَعِينْ</span>
+                <span class="text-slate-400">| توقيعك العطري ووقتك الثمين بأيدينا</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-5">
+                <a href="https://wa.me/9647747062599" target="_blank" class="flex items-center gap-1.5 hover:text-maeen-gold transition">
+                    <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i>
+                    <span dir="ltr">07747062599</span>
+                </a>
+                <a href="https://instagram.com/maeen.1q" target="_blank" class="flex items-center gap-1.5 hover:text-maeen-gold transition">
+                    <i class="fa-brands fa-instagram text-maeen-gold text-base"></i>
+                    <span dir="ltr">@maeen.1q</span>
+                </a>
+                <a href="https://tiktok.com/@maeen.1q" target="_blank" class="flex items-center gap-1.5 hover:text-maeen-gold transition">
+                    <i class="fa-brands fa-tiktok text-slate-100 text-base"></i>
+                    <span dir="ltr">@maeen.1q</span>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal 1: Add / Edit Customer -->
+    <div id="customerModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-maeen-gold/30 animate-fade-in">
+            <!-- Modal Header -->
+            <div class="petrol-card-bg text-white px-6 py-4 flex items-center justify-between">
+                <h2 id="modalTitle" class="text-lg font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus text-maeen-gold"></i>
+                    <span>إضافة زبون جديد</span>
+                </h2>
+                <button onclick="closeCustomerModal()" class="text-slate-300 hover:text-white p-1 rounded-lg transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <!-- Form -->
+            <form id="customerForm" onsubmit="saveCustomer(event)" class="p-6 space-y-4">
+                <input type="hidden" id="editCustomerId">
+
+                <div>
+                    <label class="block text-sm font-bold text-maeen-dark mb-1">اسم الزبون الكامل</label>
+                    <input type="text" id="custName" required placeholder="مثال: أحمد مصطفى الدليمي" class="w-full px-4 py-2.5 rounded-xl border border-maeen-border bg-maeen-surface/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maeen-gold text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-maeen-dark mb-1">رقم الهاتف (واتساب)</label>
+                    <input type="tel" id="custPhone" required dir="ltr" placeholder="07701234567" class="w-full px-4 py-2.5 rounded-xl border border-maeen-border bg-maeen-surface/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maeen-gold text-sm text-right font-mono">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-bold text-maeen-dark mb-1">تاريخ الإصدار</label>
+                        <input type="date" id="custIssueDate" required class="w-full px-3 py-2.5 rounded-xl border border-maeen-border bg-maeen-surface/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maeen-gold text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-maeen-dark mb-1">عدد الأختام الحالية</label>
+                        <select id="custStamps" class="w-full px-3 py-2.5 rounded-xl border border-maeen-border bg-maeen-surface/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maeen-gold text-sm">
+                            <option value="0">0 من 8</option>
+                            <option value="1">1 من 8</option>
+                            <option value="2">2 من 8</option>
+                            <option value="3">3 من 8</option>
+                            <option value="4">4 من 8</option>
+                            <option value="5">5 من 8</option>
+                            <option value="6">6 من 8</option>
+                            <option value="7">7 من 8</option>
+                            <option value="8">8 من 8 (مكتمل)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-bold text-maeen-dark mb-1">تاريخ آخر تذكير (لدورة الـ 14 يوماً)</label>
+                    <input type="date" id="custLastReminder" class="w-full px-3 py-2.5 rounded-xl border border-maeen-border bg-maeen-surface/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maeen-gold text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-maeen-dark mb-1">ملاحظات اختيارية</label>
+                    <textarea id="custNotes" rows="2" placeholder="العطر المفضل، الساعة المفضلة، أو أي تفاصيل أخرى..." class="w-full px-4 py-2 rounded-xl border border-maeen-border bg-maeen-surface/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-maeen-gold text-sm"></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center gap-3">
+                    <button type="submit" class="flex-1 gold-gradient-bg text-maeen-dark font-bold py-2.5 rounded-xl shadow hover:brightness-105 transition cursor-pointer">
+                        حفظ البطاقة
+                    </button>
+                    <button type="button" onclick="closeCustomerModal()" class="px-5 py-2.5 rounded-xl border border-maeen-border text-slate-600 hover:bg-maeen-surface font-medium transition cursor-pointer">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: WhatsApp Reminder Composer -->
+    <div id="waModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-lg max-h-[92vh] rounded-2xl shadow-2xl overflow-hidden border border-emerald-500/30 flex flex-col">
+            <!-- Header (Fixed) -->
+            <div class="bg-[#0B3142] text-white px-5 py-3.5 flex items-center justify-between border-b border-emerald-500/30 shrink-0">
+                <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-emerald-400 text-xl"></i>
+                    <span>إرسال تذكير واتساب</span>
+                </h2>
+                <button onclick="closeWaModal()" class="text-slate-300 hover:text-white p-1 rounded-lg transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <!-- Scrollable Body -->
+            <div class="p-4 sm:p-5 space-y-3.5 overflow-y-auto flex-1">
+                <div class="bg-maeen-surface rounded-xl p-3 flex items-center justify-between text-sm">
+                    <div>
+                        <span class="text-slate-500 text-xs">الزبون:</span>
+                        <p id="waCustName" class="font-bold text-maeen-dark">-</p>
+                    </div>
+                    <div class="text-left">
+                        <span class="text-slate-500 text-xs">الرقم المنسق:</span>
+                        <p id="waCustPhone" dir="ltr" class="font-mono font-bold text-emerald-700">-</p>
+                    </div>
+                </div>
+
+                <!-- Template Selector -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-2">اختر قالب الرسالة الجاهزة:</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="applyWaTemplate('welcome')" class="wa-tpl-btn text-xs p-2 rounded-xl border border-maeen-border hover:border-maeen-gold bg-white text-right transition cursor-pointer">
+                            <i class="fa-solid fa-star text-maeen-gold ml-1"></i> رسالة ترحيبية
+                        </button>
+                        <button type="button" onclick="applyWaTemplate('stamp')" class="wa-tpl-btn text-xs p-2 rounded-xl border border-maeen-border hover:border-maeen-gold bg-white text-right transition cursor-pointer">
+                            <i class="fa-solid fa-stamp text-maeen-petrol ml-1"></i> إضافة ختم جديد
+                        </button>
+                        <button type="button" onclick="applyWaTemplate('expiring')" class="wa-tpl-btn text-xs p-2 rounded-xl border border-maeen-border hover:border-amber-500 bg-white text-right transition cursor-pointer">
+                            <i class="fa-solid fa-clock text-amber-500 ml-1"></i> تذكير قرب الانتهاء
+                        </button>
+                        <button type="button" onclick="applyWaTemplate('gift')" class="wa-tpl-btn text-xs p-2 rounded-xl border border-maeen-border hover:border-emerald-500 bg-white text-right transition cursor-pointer">
+                            <i class="fa-solid fa-gift text-emerald-600 ml-1"></i> استحقاق الهدية
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Message Textarea -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">نص الرسالة (يمكنك تعديله قبل الإرسال):</label>
+                    <textarea id="waMessageText" rows="4" class="w-full p-3 rounded-xl border border-maeen-border bg-maeen-surface/30 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm leading-relaxed"></textarea>
+                </div>
+
+                <!-- Card Image Preview -->
+                <div class="bg-maeen-surface/60 border border-maeen-border rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-maeen-dark flex items-center gap-1.5">
+                            <i class="fa-regular fa-image text-maeen-goldDark"></i>
+                            معاينة صورة البطاقة المرفقة
+                        </span>
+                        <button type="button" onclick="downloadCardImage()" class="text-[11px] font-bold text-maeen-petrol hover:text-maeen-goldDark bg-white border border-maeen-border px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-download"></i>
+                            تحميل الصورة
+                        </button>
+                    </div>
+                    <canvas id="cardPreviewCanvas" class="w-full h-auto rounded-lg shadow-sm border border-maeen-gold/30 block"></canvas>
+                    <p class="text-[10px] text-slate-500 leading-relaxed">
+                        ملاحظة: لإرفاق الصورة مع الرسالة مباشرة في الهواتف اضغط "مشاركة مع الصورة". على الكمبيوتر، قم بتحميل الصورة وإرفاقها داخل محادثة واتساب.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Fixed Footer Actions -->
+            <div class="bg-slate-50 border-t border-maeen-border px-4 sm:px-5 py-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                <button onclick="shareCardWithWhatsApp()" class="flex-1 bg-maeen-petrol hover:bg-maeen-dark text-maeen-goldLight border border-maeen-gold/40 font-bold py-2.5 px-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer">
+                    <i class="fa-solid fa-share-nodes"></i>
+                    <span>مشاركة مع الصورة</span>
+                </button>
+                <button onclick="sendWhatsApp()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer">
+                    <i class="fa-brands fa-whatsapp text-base sm:text-lg"></i>
+                    <span>فتح واتساب (نص فقط)</span>
+                </button>
+                <button onclick="closeWaModal()" class="px-4 py-2.5 rounded-xl border border-maeen-border bg-white text-slate-600 hover:bg-maeen-surface text-xs sm:text-sm font-medium transition cursor-pointer">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Delete Confirmation (No native confirm()) -->
+    <div id="deleteModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 text-center space-y-4">
+            <div class="w-14 h-14 rounded-full bg-red-50 text-red-500 flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-maeen-dark">تأكيد حذف البطاقة</h3>
+                <p class="text-sm text-slate-500 mt-1">هل أنت متأكد من حذف بطاقة الزبون <strong id="delCustName" class="text-maeen-dark"></strong>؟ لا يمكن التراجع عن هذا الإجراء.</p>
+            </div>
+            <div class="flex items-center gap-3 pt-2">
+                <button onclick="confirmDelete()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl transition cursor-pointer">
+                    نعم، احذف
+                </button>
+                <button onclick="closeDeleteModal()" class="flex-1 border border-maeen-border text-slate-600 hover:bg-maeen-surface font-medium py-2.5 rounded-xl transition cursor-pointer">
+                    تراجع
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 z-50 bg-maeen-dark text-white px-5 py-3 rounded-xl shadow-2xl border border-maeen-gold/50 flex items-center gap-2.5 text-sm font-medium pointer-events-none">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-maeen-gold"></i>
+        <span id="toastMsg">تم الحفظ بنجاح</span>
+    </div>
+
+    <!-- Firebase Cloud Sync Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ضع بيانات مشروعك من Firebase Console هنا
+        const firebaseConfig = {
+            apiKey: "AIzaSyBxhu2z-7nC_k_ChtR20e57V9rBTYok1Vc",
+            authDomain: "maeenfinal.firebaseapp.com",
+            projectId: "maeenfinal",
+            storageBucket: "maeenfinal.firebasestorage.app",
+            messagingSenderId: "451612433297",
+            appId: "1:451612433297:web:c9d82ab6445ae436581830"
+        };
+
+        const isConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
+
+        if (isConfigured) {
+            try {
+                const app = initializeApp(firebaseConfig);
+                const db = getFirestore(app);
+                const customersCol = collection(db, 'customers');
+
+                // إتاحة دوال الحفظ والحذف السحابي لباقي السكربت
+                window.cloudDB = {
+                    enabled: true,
+                    saveCustomer: async (customer) => {
+                        await setDoc(doc(db, 'customers', customer.id), customer);
+                    },
+                    deleteCustomer: async (id) => {
+                        await deleteDoc(doc(db, 'customers', id));
+                    }
+                };
+
+                // مزامنة لحظية تلقائية عبر جميع الأجهزة
+                onSnapshot(customersCol, (snapshot) => {
+                    const cloudList = [];
+                    snapshot.forEach((docSnap) => {
+                        cloudList.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    // ترتيب الأحدث أولاً
+                    cloudList.sort((a, b) => (b.issueDate || '').localeCompare(a.issueDate || ''));
+                    window.syncFromCloud(cloudList);
+                }, (error) => {
+                    console.error("خطأ في المزامنة مع Firebase:", error);
+                });
+            } catch (err) {
+                console.error("فشل تهيئة Firebase:", err);
+            }
+        }
+    </script>
+
+    <!-- Application JavaScript -->
+    <script>
+        const STORAGE_KEY = 'maeen_loyalty_customers_v1';
+        const AUTO_REMINDER_KEY = 'maeen_auto_reminder_enabled_v1';
+        let customers = [];
+        let autoReminderEnabled = true;
+        let currentFilter = 'all';
+        let activeWaCustomerId = null;
+        let pendingDeleteId = null;
+
+        // دالة استقبال التحديثات اللحظية من Firebase
+        window.syncFromCloud = function(cloudList) {
+            customers = cloudList.map(c => ({
+                ...c,
+                lastReminderDate: c.lastReminderDate || c.issueDate || getTodayStr()
+            }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+            renderCustomers();
+        };
+
+        // Utility: Format today's date as YYYY-MM-DD
+        function getTodayStr(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return d.toISOString().split('T')[0];
+        }
+
+        // Utility: Days elapsed since a given YYYY-MM-DD date
+        function getDaysSince(dateStr) {
+            if (!dateStr) return 0;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const past = new Date(dateStr + 'T00:00:00');
+            const diffTime = today - past;
+            return Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        // Utility: Add 2 months to an issue date
+        function calculateExpiryDate(issueDateStr) {
+            const date = new Date(issueDateStr + 'T00:00:00');
+            date.setMonth(date.getMonth() + 2);
+            return date.toISOString().split('T')[0];
+        }
+
+        // Utility: Days remaining until expiry
+        function getDaysRemaining(expiryDateStr) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const expiry = new Date(expiryDateStr + 'T00:00:00');
+            const diffTime = expiry - today;
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        }
+
+        // Utility: Format Iraqi phone number for WhatsApp (9647...)
+        function formatWhatsAppPhone(phone) {
+            let cleaned = phone.replace(/\D/g, '');
+            if (cleaned.startsWith('00964')) cleaned = cleaned.slice(2);
+            if (cleaned.startsWith('07')) cleaned = '964' + cleaned.slice(1);
+            else if (cleaned.startsWith('7') && cleaned.length === 10) cleaned = '964' + cleaned;
+            return cleaned;
+        }
+
+        // Determine card status
+        function getCardStatus(customer) {
+            const expiry = calculateExpiryDate(customer.issueDate);
+            const daysLeft = getDaysRemaining(expiry);
+            if (customer.stamps >= 8) {
+                return { code: 'gift', label: 'جاهزة للهدية 🎁', daysLeft, expiry, badgeClass: 'bg-amber-100 text-amber-900 border border-maeen-gold' };
+            }
+            if (daysLeft < 0) {
+                return { code: 'expired', label: 'منتهية الصلاحية', daysLeft, expiry, badgeClass: 'bg-red-100 text-red-700 border border-red-200' };
+            }
+            if (daysLeft <= 14) {
+                return { code: 'expiring', label: `قاربت على الانتهاء (${daysLeft} يوم)`, daysLeft, expiry, badgeClass: 'bg-orange-100 text-orange-800 border border-orange-200' };
+            }
+            return { code: 'active', label: `نشطة (${daysLeft} يوم)`, daysLeft, expiry, badgeClass: 'bg-emerald-100 text-emerald-800 border border-emerald-200' };
+        }
+
+        // Determine bi-weekly reminder status for active customers (< 8 stamps and not expired)
+        function getReminderInfo(customer) {
+            const status = getCardStatus(customer);
+            const lastDate = customer.lastReminderDate || customer.issueDate;
+            const daysSince = Math.max(0, getDaysSince(lastDate));
+            const isEligible = status.code === 'active' || status.code === 'expiring';
+            const isDue = isEligible && daysSince >= 14;
+            const daysUntilNext = Math.max(0, 14 - daysSince);
+            return { lastDate, daysSince, isEligible, isDue, daysUntilNext };
+        }
+
+        // Load data from LocalStorage or seed initial demo data
+        function loadData() {
+            try {
+                const savedToggle = localStorage.getItem(AUTO_REMINDER_KEY);
+                autoReminderEnabled = savedToggle === null ? true : (savedToggle === 'true');
+
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    customers = JSON.parse(raw).map(c => ({
+                        ...c,
+                        lastReminderDate: c.lastReminderDate || c.issueDate || getTodayStr()
+                    }));
+                } else {
+                    // Default sample data for first-time experience
+                    customers = [
+                        {
+                            id: 'demo-1',
+                            name: 'أحمد مصطفى الدليمي',
+                            phone: '07701234567',
+                            issueDate: getTodayStr(-50), // Expires in ~10 days
+                            lastReminderDate: getTodayStr(-18), // Due for reminder (18 days ago)
+                            stamps: 5,
+                            notes: 'يفضل عطور العود والعنبر'
+                        },
+                        {
+                            id: 'demo-2',
+                            name: 'زينب علي العاني',
+                            phone: '07819876543',
+                            issueDate: getTodayStr(-18), // Active
+                            lastReminderDate: getTodayStr(-4),
+                            stamps: 8,
+                            notes: 'ساعة كلاسيكية ذهبية - جاهزة لاستلام الهدية'
+                        },
+                        {
+                            id: 'demo-3',
+                            name: 'عمر خالد الفلاحي',
+                            phone: '07741122334',
+                            issueDate: getTodayStr(-5), // Newly issued
+                            lastReminderDate: getTodayStr(-5),
+                            stamps: 2,
+                            notes: 'عطر مَعِينْ سيجنتشر'
+                        }
+                    ];
+                    saveData();
+                }
+                syncAutoReminderUI();
+            } catch (err) {
+                console.error('Error loading data:', err);
+                customers = [];
+            }
+        }
+
+        function toggleAutoReminder(enabled) {
+            autoReminderEnabled = enabled;
+            localStorage.setItem(AUTO_REMINDER_KEY, String(enabled));
+            if (!enabled && currentFilter === 'dueReminder') {
+                currentFilter = 'all';
+            }
+            syncAutoReminderUI();
+            renderCustomers();
+            showToast(enabled ? 'تم تشغيل التذكير التلقائي كل أسبوعين' : 'تم إيقاف التذكير التلقائي');
+        }
+
+        function syncAutoReminderUI() {
+            const toggle = document.getElementById('autoReminderToggle');
+            const badge = document.getElementById('autoReminderStatusBadge');
+            const iconBox = document.getElementById('autoReminderIconBox');
+            const alertBox = document.getElementById('dueReminderAlert');
+            const filterDueBtn = document.getElementById('filterDueBtn');
+            const bar = document.getElementById('autoReminderBar');
+            const toggleLabel = document.getElementById('toggleTextLabel');
+
+            if (toggle) toggle.checked = autoReminderEnabled;
+            if (toggleLabel) toggleLabel.textContent = autoReminderEnabled ? 'مفعّل' : 'متوقف';
+
+            if (autoReminderEnabled) {
+                badge.textContent = 'مفعّل';
+                badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+                iconBox.className = 'w-11 h-11 rounded-xl gold-gradient-bg text-maeen-dark flex items-center justify-center text-lg shrink-0 shadow-sm';
+                bar.classList.add('border-maeen-gold/50');
+                bar.classList.remove('border-maeen-border');
+                alertBox.classList.remove('hidden');
+                filterDueBtn.classList.remove('hidden');
+            } else {
+                badge.textContent = 'مُعطّل';
+                badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500';
+                iconBox.className = 'w-11 h-11 rounded-xl bg-maeen-surface text-slate-400 flex items-center justify-center text-lg shrink-0';
+                bar.classList.remove('border-maeen-gold/50');
+                bar.classList.add('border-maeen-border');
+                alertBox.classList.add('hidden');
+                filterDueBtn.classList.add('hidden');
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+        }
+
+        // دالة مساعدة لحفظ زبون واحد محلياً وسحابياً (إن كان Firebase مفعّلاً)
+        function persistCustomer(customer) {
+            saveData();
+            if (window.cloudDB && window.cloudDB.enabled) {
+                window.cloudDB.saveCustomer(customer).catch(err => console.error('Cloud save error:', err));
+            }
+        }
+
+        // Show subtle toast notification
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toastMsg');
+            const icon = document.getElementById('toastIcon');
+            msg.textContent = message;
+            icon.className = isError ? 'fa-solid fa-triangle-exclamation text-red-400' : 'fa-solid fa-circle-check text-maeen-gold';
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
+
+        // Update top statistics
+        function updateStats() {
+            let active = 0, expiring = 0, gift = 0, dueReminder = 0;
+            customers.forEach(c => {
+                const status = getCardStatus(c);
+                const reminder = getReminderInfo(c);
+                if (status.code === 'gift') gift++;
+                else if (status.code === 'expiring') { expiring++; active++; }
+                else if (status.code === 'active') active++;
+                if (reminder.isDue) dueReminder++;
+            });
+            document.getElementById('statTotal').textContent = customers.length;
+            document.getElementById('statActive').textContent = active;
+            document.getElementById('statExpiring').textContent = expiring;
+            document.getElementById('statGift').textContent = gift;
+            const dueEl = document.getElementById('statDueReminder');
+            if (dueEl) {
+                dueEl.textContent = dueReminder === 1 ? 'زبون واحد' : `${dueReminder} زبائن`;
+            }
+        }
+
+        // Filter buttons
+        function setFilter(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-maeen-petrol text-white shadow-sm';
+                } else if (btn.dataset.filter === 'dueReminder') {
+                    btn.className = `${autoReminderEnabled ? '' : 'hidden '}filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100`;
+                } else {
+                    btn.className = 'filter-btn whitespace-nowrap px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer bg-maeen-surface text-slate-600 hover:bg-slate-200';
+                }
+            });
+            renderCustomers();
+        }
+
+        // Render loyalty cards
+        function renderCustomers() {
+            updateStats();
+            const grid = document.getElementById('cardsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            const filtered = customers.filter(c => {
+                const matchesSearch = c.name.toLowerCase().includes(query) || c.phone.includes(query);
+                if (!matchesSearch) return false;
+                if (currentFilter === 'all') return true;
+                const status = getCardStatus(c);
+                if (currentFilter === 'active') return status.code === 'active' || status.code === 'expiring';
+                if (currentFilter === 'dueReminder') return autoReminderEnabled && getReminderInfo(c).isDue;
+                return status.code === currentFilter;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(c => {
+                const status = getCardStatus(c);
+                const reminder = getReminderInfo(c);
+                const progressPercent = Math.min(100, Math.round((c.stamps / 8) * 100));
+
+                // Reminder banner (shown only when autoReminderEnabled is ON)
+                let reminderBannerHtml = '';
+                if (autoReminderEnabled && reminder.isEligible) {
+                    if (reminder.isDue) {
+                        reminderBannerHtml = `
+                            <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px] font-bold">
+                                <span class="flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bell text-amber-500 animate-pulse"></i>
+                                    حان موعد التذكير - مر ${reminder.daysSince} يوم
+                                </span>
+                                <button onclick="markReminderSentToday('${c.id}')" class="text-[10px] underline hover:text-amber-700 cursor-pointer shrink-0">تحديث لليوم</button>
+                            </div>
+                        `;
+                    } else {
+                        reminderBannerHtml = `
+                            <div class="bg-slate-100/80 border border-slate-200 text-slate-600 rounded-xl px-3 py-1.5 flex items-center justify-between text-[11px]">
+                                <span><i class="fa-regular fa-clock text-maeen-petrol ml-1"></i>التذكير القادم بعد <strong>${reminder.daysUntilNext} يوم</strong></span>
+                                <span class="text-[10px] text-slate-400">آخر تذكير: ${reminder.lastDate}</span>
+                            </div>
+                        `;
+                    }
+                }
+
+                // Generate 8 stamp circles
+                let stampsHtml = '';
+                for (let i = 1; i <= 8; i++) {
+                    const isStamped = i <= c.stamps;
+                    const isGift = i === 8;
+                    let circleClass = 'stamp-circle';
+                    if (isStamped && isGift) circleClass += ' gift-stamped';
+                    else if (isStamped) circleClass += ' stamped';
+
+                    stampsHtml += `
+                        <button onclick="setStamps('${c.id}', ${i})" class="relative flex flex-col items-center cursor-pointer group" title="تعيين الأختام إلى ${i}">
+                            <div class="${circleClass} w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-bold text-sm sm:text-base">
+                                ${isGift ? (isStamped ? '<i class="fa-solid fa-gift text-lg"></i>' : '8') : (isStamped ? '<i class="fa-solid fa-check text-sm"></i>' : i)}
+                            </div>
+                            ${isGift ? '<span class="absolute -bottom-2.5 bg-maeen-petrol text-maeen-goldLight text-[9px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap shadow">الهدية</span>' : ''}
+                        </button>
+                    `;
+                }
+
+                return `
+                    <article class="bg-white rounded-2xl shadow-sm border border-maeen-border overflow-hidden flex flex-col hover:shadow-lg transition">
+                        <!-- Card Front Header (Petrol Dark) -->
+                        <div class="petrol-card-bg p-4 text-white relative">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h3 class="font-bold text-base sm:text-lg text-white leading-snug">${escapeHtml(c.name)}</h3>
+                                    <div class="flex items-center gap-1.5 text-xs text-maeen-goldLight mt-1" dir="ltr">
+                                        <i class="fa-solid fa-phone text-[10px]"></i>
+                                        <span class="font-mono">${escapeHtml(c.phone)}</span>
+                                    </div>
+                                </div>
+                                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${status.badgeClass}">
+                                    ${status.label}
+                                </span>
+                            </div>
+                            ${c.notes ? `<p class="text-[11px] text-slate-300 mt-2 bg-maeen-dark/40 px-2.5 py-1 rounded-lg truncate"><i class="fa-regular fa-note-sticky text-maeen-gold ml-1"></i>${escapeHtml(c.notes)}</p>` : ''}
+                        </div>
+
+                        <!-- Card Back Body (Stamps) -->
+                        <div class="p-4 sm:p-5 bg-maeen-surface/50 flex-1 flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="flex items-center justify-between text-xs text-slate-600 mb-3">
+                                    <span class="font-bold text-maeen-petrol">أختام الولاء (${c.stamps} / 8)</span>
+                                    <span class="text-[11px]">${progressPercent}% مكتمل</span>
+                                </div>
+                                <!-- 8 Stamp Circles Grid -->
+                                <div class="grid grid-cols-4 gap-y-5 gap-x-2 justify-items-center pb-2">
+                                    ${stampsHtml}
+                                </div>
+                            </div>
+
+                            <!-- Dates & Progress -->
+                            <div class="space-y-2.5">
+                                ${reminderBannerHtml}
+                                <div class="border-t border-maeen-border pt-3 flex items-center justify-between text-[11px] text-slate-500">
+                                    <span><i class="fa-regular fa-calendar ml-1 text-maeen-petrol"></i>الإصدار: <strong class="text-slate-700">${c.issueDate}</strong></span>
+                                    <span><i class="fa-regular fa-calendar-check ml-1 text-maeen-petrol"></i>الانتهاء: <strong class="text-slate-700">${status.expiry}</strong></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Actions Footer -->
+                        <div class="bg-white px-4 py-3 border-t border-maeen-border flex items-center justify-between gap-2">
+                            <button onclick="openWaModal('${c.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
+                                <i class="fa-brands fa-whatsapp text-sm"></i>
+                                <span>تذكير واتساب</span>
+                            </button>
+                            <div class="flex items-center gap-1.5">
+                                ${c.stamps < 8 ? `
+                                <button onclick="addOneStamp('${c.id}')" title="إضافة ختم واحد" class="w-9 h-9 rounded-xl bg-maeen-goldLight/40 hover:bg-maeen-goldLight text-maeen-dark border border-maeen-gold/50 transition flex items-center justify-center text-xs font-bold cursor-pointer">
+                                    +1
+                                </button>` : ''}
+                                ${(status.code === 'expired' || status.code === 'expiring') ? `
+                                <button onclick="renewCard('${c.id}')" title="تجديد الصلاحية شهرين" class="w-9 h-9 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 transition flex items-center justify-center text-xs cursor-pointer">
+                                    <i class="fa-solid fa-rotate"></i>
+                                </button>` : ''}
+                                <button onclick="openCustomerModal('${c.id}')" title="تعديل بيانات الزبون" class="w-9 h-9 rounded-xl bg-maeen-surface hover:bg-slate-200 text-maeen-petrol transition flex items-center justify-center text-xs cursor-pointer">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button onclick="openDeleteModal('${c.id}')" title="حذف البطاقة" class="w-9 h-9 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition flex items-center justify-center text-xs cursor-pointer">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Stamp Interactions
+        function setStamps(id, count) {
+            const c = customers.find(x => x.id === id);
+            if (!c) return;
+            // Toggle off if clicking the exact current stamp count
+            c.stamps = (c.stamps === count) ? Math.max(0, count - 1) : count;
+            persistCustomer(c);
+            renderCustomers();
+            if (c.stamps === 8) showToast('تهانينا! اكتملت 8 أختام والبطاقة جاهزة للهدية');
+            else showToast(`تم تحديث الأختام إلى ${c.stamps} من 8`);
+        }
+
+        function addOneStamp(id) {
+            const c = customers.find(x => x.id === id);
+            if (!c || c.stamps >= 8) return;
+            c.stamps++;
+            persistCustomer(c);
+            renderCustomers();
+            if (c.stamps === 8) showToast('تهانينا! اكتملت البطاقة وجاهزة للهدية');
+            else showToast(`تمت إضافة ختم جديد (${c.stamps}/8)`);
+        }
+
+        // Renew card for 2 more months from today
+        function renewCard(id) {
+            const c = customers.find(x => x.id === id);
+            if (!c) return;
+            c.issueDate = getTodayStr();
+            persistCustomer(c);
+            renderCustomers();
+            showToast('تم تجديد صلاحية البطاقة لمدة شهرين إضافيين');
+        }
+
+        // Manually mark last reminder date as today
+        function markReminderSentToday(id) {
+            const c = customers.find(x => x.id === id);
+            if (!c) return;
+            c.lastReminderDate = getTodayStr();
+            persistCustomer(c);
+            renderCustomers();
+            showToast('تم تحديث تاريخ آخر تذكير إلى اليوم (إعادة دورة 14 يوماً)');
+        }
+
+        // Add / Edit Customer Modal Logic
+        function openCustomerModal(editId = null) {
+            const modal = document.getElementById('customerModal');
+            const title = document.getElementById('modalTitle');
+            document.getElementById('customerForm').reset();
+
+            if (editId) {
+                const c = customers.find(x => x.id === editId);
+                if (!c) return;
+                title.innerHTML = '<i class="fa-solid fa-pen-to-square text-maeen-gold"></i><span>تعديل بيانات الزبون</span>';
+                document.getElementById('editCustomerId').value = c.id;
+                document.getElementById('custName').value = c.name;
+                document.getElementById('custPhone').value = c.phone;
+                document.getElementById('custIssueDate').value = c.issueDate;
+                document.getElementById('custLastReminder').value = c.lastReminderDate || c.issueDate;
+                document.getElementById('custStamps').value = c.stamps;
+                document.getElementById('custNotes').value = c.notes || '';
+            } else {
+                title.innerHTML = '<i class="fa-solid fa-user-plus text-maeen-gold"></i><span>إضافة زبون جديد</span>';
+                document.getElementById('editCustomerId').value = '';
+                const today = getTodayStr();
+                document.getElementById('custIssueDate').value = today;
+                document.getElementById('custLastReminder').value = today;
+                document.getElementById('custStamps').value = '1';
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeCustomerModal() {
+            document.getElementById('customerModal').classList.add('hidden');
+        }
+
+        function saveCustomer(event) {
+            event.preventDefault();
+            const id = document.getElementById('editCustomerId').value;
+            const name = document.getElementById('custName').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const issueDate = document.getElementById('custIssueDate').value;
+            const lastReminderDate = document.getElementById('custLastReminder').value || issueDate;
+            const stamps = parseInt(document.getElementById('custStamps').value, 10);
+            const notes = document.getElementById('custNotes').value.trim();
+
+            if (!name || !phone) return;
+
+            if (id) {
+                const c = customers.find(x => x.id === id);
+                if (c) {
+                    c.name = name;
+                    c.phone = phone;
+                    c.issueDate = issueDate;
+                    c.lastReminderDate = lastReminderDate;
+                    c.stamps = stamps;
+                    c.notes = notes;
+                    persistCustomer(c);
+                    showToast('تم تحديث بيانات الزبون بنجاح');
+                }
+            } else {
+                const newCust = {
+                    id: 'cust-' + Date.now(),
+                    name, phone, issueDate, lastReminderDate, stamps, notes
+                };
+                customers.unshift(newCust);
+                persistCustomer(newCust);
+                showToast('تمت إضافة بطاقة ولاء جديدة بنجاح');
+            }
+            closeCustomerModal();
+            renderCustomers();
+        }
+
+        // Delete Modal Logic
+        function openDeleteModal(id) {
+            const c = customers.find(x => x.id === id);
+            if (!c) return;
+            pendingDeleteId = id;
+            document.getElementById('delCustName').textContent = c.name;
+            document.getElementById('deleteModal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            document.getElementById('deleteModal').classList.add('hidden');
+        }
+
+        function confirmDelete() {
+            if (!pendingDeleteId) return;
+            const delId = pendingDeleteId;
+            customers = customers.filter(c => c.id !== delId);
+            saveData();
+            if (window.cloudDB && window.cloudDB.enabled) {
+                window.cloudDB.deleteCustomer(delId).catch(err => console.error('Cloud delete error:', err));
+            }
+            closeDeleteModal();
+            renderCustomers();
+            showToast('تم حذف بطاقة الزبون بنجاح');
+        }
+
+        // WhatsApp Reminder Modal Logic
+        function openWaModal(id) {
+            const c = customers.find(x => x.id === id);
+            if (!c) return;
+            activeWaCustomerId = id;
+            document.getElementById('waCustName').textContent = c.name;
+            document.getElementById('waCustPhone').textContent = formatWhatsAppPhone(c.phone);
+
+            const status = getCardStatus(c);
+            let defaultTpl = 'stamp';
+            if (status.code === 'gift') defaultTpl = 'gift';
+            else if (status.code === 'expiring' || status.code === 'expired') defaultTpl = 'expiring';
+            else if (c.stamps <= 1) defaultTpl = 'welcome';
+
+            applyWaTemplate(defaultTpl);
+            renderCardToCanvas(c);
+            document.getElementById('waModal').classList.remove('hidden');
+        }
+
+        function closeWaModal() {
+            activeWaCustomerId = null;
+            document.getElementById('waModal').classList.add('hidden');
+        }
+
+        function applyWaTemplate(type) {
+            const c = customers.find(x => x.id === activeWaCustomerId);
+            if (!c) return;
+            const status = getCardStatus(c);
+            const remaining = Math.max(0, 8 - c.stamps);
+            let msg = '';
+
+            if (type === 'welcome') {
+                msg = `مرحباً ${c.name}،\nأهلاً بك في عائلة مَعِينْ للعطور والساعات الأصلية.\nتم إصدار بطاقة الولاء الخاصة بك (عدد الأختام الحالية: ${c.stamps} من 8).\nتاريخ انتهاء الصلاحية: ${status.expiry}.\nنتطلع لزيارتك دائماً.`;
+            } else if (type === 'stamp') {
+                msg = `مرحباً ${c.name}،\nشكراً لتسوقك من مَعِينْ للعطور والساعات الأصلية.\nتم تحديث بطاقة الولاء الخاصة بك وأصبح رصيدك الآن ${c.stamps} من 8 أختام.\nالمتبقي للحصول على الهدية المميزة: ${remaining} أختام.\nالبطاقة صالحة لغاية: ${status.expiry}.`;
+            } else if (type === 'expiring') {
+                msg = `مرحباً ${c.name}،\nنود تذكيرك بأن بطاقة الولاء الخاصة بك لدى مَعِينْ للعطور والساعات الأصلية ستنتهي صلاحيتها بتاريخ ${status.expiry}.\nرصيدك الحالي: ${c.stamps} من 8 أختام (متبقي ${remaining} أختام للحصول على الهدية).\nيسعدنا استقبالك قريباً للاستفادة من بطاقتك.`;
+            } else if (type === 'gift') {
+                msg = `مرحباً ${c.name}،\nتهانينا من مَعِينْ للعطور والساعات الأصلية.\nلقد أكملت جميع الأختام الـ 8 في بطاقة الولاء الخاصة بك وأصبحت مؤهلاً لاستلام هديتك المميزة.\nننتظرك في المتجر لتسليم الهدية.`;
+            }
+
+            document.getElementById('waMessageText').value = msg;
+        }
+
+        // Draw the exact back-of-card loyalty design matching the uploaded image, with customer name & phone replacing QR codes
+        function renderCardToCanvas(c) {
+            const canvas = document.getElementById('cardPreviewCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const status = getCardStatus(c);
+
+            const W = 960;
+            const H = 620;
+            canvas.width = W;
+            canvas.height = H;
+
+            // 1. Outer Dark Petrol Background (#072836)
+            ctx.fillStyle = '#072836';
+            ctx.fillRect(0, 0, W, H);
+
+            // 2. Inner Light Card Panel (#EAF2F6)
+            const panelX = 36;
+            const panelY = 30;
+            const panelW = W - 72;
+            const panelH = 450;
+            ctx.fillStyle = '#EAF2F6';
+            ctx.fillRect(panelX, panelY, panelW, panelH);
+
+            // Decorative dark teal frame line with rounded corner cutouts
+            ctx.strokeStyle = '#1E4C61';
+            ctx.lineWidth = 2.5;
+            const m = 10;
+            const r = 22;
+            ctx.beginPath();
+            ctx.moveTo(panelX + m + r, panelY + m);
+            ctx.lineTo(panelX + panelW - m - r, panelY + m);
+            ctx.arcTo(panelX + panelW - m, panelY + m, panelX + panelW - m, panelY + m + r, r);
+            ctx.lineTo(panelX + panelW - m, panelY + panelH - m);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(panelX + m, panelY + panelH - m);
+            ctx.lineTo(panelX + m, panelY + m + r);
+            ctx.arcTo(panelX + m, panelY + m, panelX + m + r, panelY + m, r);
+            ctx.stroke();
+
+            // 3. Top Header Text inside panel
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#0B232E';
+            ctx.font = 'bold 38px Tajawal, sans-serif';
+            ctx.fillText('LOYALTY CARD  •  بطاقة الولاء', W / 2, 86);
+
+            ctx.fillStyle = '#15394A';
+            ctx.font = 'bold 26px Tajawal, sans-serif';
+            ctx.fillText('اجمع 8 أختام واحصل على هدية مميزة!', W / 2, 132);
+
+            // 4. Eight Stamp Circles (2 rows x 4 columns)
+            const radius = 52;
+            const startX = 185;
+            const gapX = 196;
+            const row1Y = 232;
+            const row2Y = 362;
+
+            for (let i = 1; i <= 8; i++) {
+                const col = (i - 1) % 4;
+                const row = Math.floor((i - 1) / 4);
+                const cx = startX + col * gapX;
+                const cy = row === 0 ? row1Y : row2Y;
+                const isStamped = i <= c.stamps;
+                const isGift = i === 8;
+
+                // Outer solid ring
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                if (isStamped) {
+                    const fillGrad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+                    if (isGift) {
+                        fillGrad.addColorStop(0, '#0B3142');
+                        fillGrad.addColorStop(1, '#124358');
+                    } else {
+                        fillGrad.addColorStop(0, '#EADAB4');
+                        fillGrad.addColorStop(1, '#C4A466');
+                    }
+                    ctx.fillStyle = fillGrad;
+                    ctx.fill();
+                    ctx.lineWidth = 3.5;
+                    ctx.strokeStyle = isGift ? '#C4A466' : '#0B3142';
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = '#F3F8FA';
+                    ctx.fill();
+                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = isGift ? '#C4A466' : '#2C596E';
+                    ctx.stroke();
+                }
+
+                // Inner dashed ring
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius - 9, 0, Math.PI * 2);
+                ctx.setLineDash([7, 5]);
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = isStamped
+                    ? (isGift ? 'rgba(234,218,180,0.65)' : 'rgba(7,32,44,0.4)')
+                    : (isGift ? 'rgba(196,164,102,0.8)' : 'rgba(44,89,110,0.55)');
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Stamp Number or Checkmark
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                if (isStamped) {
+                    ctx.fillStyle = isGift ? '#EADAB4' : '#07202C';
+                    ctx.font = 'bold 40px Tajawal, sans-serif';
+                    ctx.fillText('✓', cx, cy + 2);
+                } else {
+                    ctx.fillStyle = isGift ? '#C4A466' : '#1E4C61';
+                    ctx.font = 'bold 38px Tajawal, sans-serif';
+                    ctx.fillText(String(i), cx, cy + 2);
+                }
+
+                // Gold "الهدية / GIFT" pill badge under circle 8
+                if (isGift) {
+                    const pillW = 114;
+                    const pillH = 26;
+                    const px = cx - pillW / 2;
+                    const py = cy + radius - 14;
+                    const pillGrad = ctx.createLinearGradient(px, py, px + pillW, py);
+                    pillGrad.addColorStop(0, '#DFC48A');
+                    pillGrad.addColorStop(1, '#B8934E');
+                    ctx.fillStyle = pillGrad;
+                    ctx.beginPath();
+                    ctx.roundRect(px, py, pillW, pillH, 13);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#07202C';
+                    ctx.font = 'bold 14px Tajawal, sans-serif';
+                    ctx.fillText('الهدية / GIFT', cx, py + pillH / 2 + 1);
+                }
+            }
+
+            // 5. Validity Line inside panel bottom
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#102C39';
+            ctx.font = 'bold 19px Tajawal, sans-serif';
+            ctx.fillText(`Valid for 2 months from date of issue  •  صالحة لغاية: ${status.expiry}`, W / 2, 452);
+
+            // 6. Bottom Dark Footer Bar
+            // Right Side: Customer Name & Phone (replacing the QR codes!)
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#EADAB4';
+            ctx.font = 'bold 15px Tajawal, sans-serif';
+            ctx.fillText('بطاقة خاصة بالزبون', W - 56, 514);
+
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 28px Tajawal, sans-serif';
+            ctx.fillText(c.name, W - 56, 548);
+
+            ctx.fillStyle = '#D4B982';
+            ctx.font = 'bold 22px Tajawal, sans-serif';
+            ctx.fillText(c.phone, W - 56, 582);
+
+            // Left Side: Store Contact Details (matching uploaded image)
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 26px Tajawal, sans-serif';
+            ctx.fillText('07747062599', 88, 526);
+
+            // Small gold WhatsApp dot/badge
+            ctx.fillStyle = '#D4B982';
+            ctx.beginPath();
+            ctx.arc(62, 526, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#072836';
+            ctx.font = 'bold 13px Tajawal, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('W', 62, 527);
+
+            // Social handles
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#E2E8F0';
+            ctx.font = 'bold 22px Tajawal, sans-serif';
+            ctx.fillText('@maeen.1q   |   @maeen.1q', 54, 574);
+            ctx.fillStyle = '#D4B982';
+            ctx.font = '14px Tajawal, sans-serif';
+            ctx.fillText('Instagram & TikTok', 54, 598);
+        }
+
+        // Download the rendered card image as PNG
+        function downloadCardImage() {
+            const c = customers.find(x => x.id === activeWaCustomerId);
+            const canvas = document.getElementById('cardPreviewCanvas');
+            if (!c || !canvas) return;
+            const link = document.createElement('a');
+            link.download = `بطاقة_ولاء_${c.name.replace(/\s+/g, '_')}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('تم تحميل صورة البطاقة بنجاح');
+        }
+
+        // Share image + text directly via Web Share API (works on mobile WhatsApp)
+        async function shareCardWithWhatsApp() {
+            const c = customers.find(x => x.id === activeWaCustomerId);
+            const canvas = document.getElementById('cardPreviewCanvas');
+            const text = document.getElementById('waMessageText').value.trim();
+            if (!c || !canvas) return;
+
+            canvas.toBlob(async (blob) => {
+                if (!blob) {
+                    sendWhatsApp();
+                    return;
+                }
+                const file = new File([blob], `maeen_card_${c.id}.png`, { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            title: 'بطاقة ولاء مَعِينْ',
+                            text: text,
+                            files: [file]
+                        });
+                        c.lastReminderDate = getTodayStr();
+                        persistCustomer(c);
+                        renderCustomers();
+                        closeWaModal();
+                        showToast('تمت مشاركة البطاقة وتحديث تاريخ آخر تذكير');
+                    } catch (err) {
+                        if (err.name !== 'AbortError') {
+                            downloadCardImage();
+                            showToast('تم تحميل الصورة، يمكنك إرفاقها في واتساب');
+                        }
+                    }
+                } else {
+                    downloadCardImage();
+                    sendWhatsApp();
+                    showToast('تم تحميل الصورة وفتح واتساب لإرفاقها يدوياً');
+                }
+            }, 'image/png');
+        }
+
+        function sendWhatsApp() {
+            const c = customers.find(x => x.id === activeWaCustomerId);
+            if (!c) return;
+            const phone = formatWhatsAppPhone(c.phone);
+            const text = document.getElementById('waMessageText').value.trim();
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+            // Automatically update lastReminderDate to today to restart the 14-day cycle
+            c.lastReminderDate = getTodayStr();
+            persistCustomer(c);
+            renderCustomers();
+            window.open(url, '_blank');
+            closeWaModal();
+            showToast('تم فتح واتساب وتحديث تاريخ آخر تذكير إلى اليوم');
+        }
+
+        // Export JSON Backup
+        function exportData() {
+            const blob = new Blob([JSON.stringify(customers, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `maeen_loyalty_backup_${getTodayStr()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('تم تحميل النسخة الاحتياطية بنجاح');
+        }
+
+        // Import JSON Backup
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        customers = imported;
+                        saveData();
+                        renderCustomers();
+                        showToast(`تم استيراد ${imported.length} بطاقة بنجاح`);
+                    } else {
+                        showToast('صيغة الملف غير صالحة', true);
+                    }
+                } catch (err) {
+                    showToast('تعذر قراءة الملف الاحتياطي', true);
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderCustomers();
+        });
+    </script>
+</body>
+</html>
